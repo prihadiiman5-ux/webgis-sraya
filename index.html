@@ -612,7 +612,7 @@ function aturTanam() {
 }
 function aturBatas() { const b = L.latLngBounds(BATAS); map.setMinZoom(Math.ceil(map.getBoundsZoom(b, true) * 4) / 4); map.setMaxBounds(b); }
 function ubin(url, at, gagalnya) {
-  let ok = 0, gagal = 0; const t = base = L.tileLayer(url, {maxZoom:19, maxNativeZoom:/arcgis/.test(url) ? 18 : 19, attribution:at, referrerPolicy:'strict-origin-when-cross-origin'});
+  let ok = 0, gagal = 0; const t = base = L.tileLayer(url, {zIndex:10, maxZoom:19, maxNativeZoom:/arcgis/.test(url) ? 18 : 19, attribution:at, referrerPolicy:'strict-origin-when-cross-origin'});
   t.on('tileload', () => ok++).on('tileerror', () => { if (++gagal === 3 && !ok && base === t) { t.remove(); base = null; gagalnya && gagalnya(); } });
   t.addTo(map);
 }
@@ -1456,7 +1456,7 @@ const AWAL = JSON.stringify(S); let semuaB = null;
 function ulang() {
   hentiPg(); clearTimeout(jedaA); clearTimeout(jedaK); pembatal && pembatal.abort(); const j = (S.jalan_ || 0) + 1, g = (S.geoN || 0) + 1;
   Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, JSON.parse(AWAL), {jalan_:j, geoN:g}); M.zona.forEach((z) => S.on[z[0]] = true);
-  $('lembar').hidden = true; $('toast').hidden = true; gambarTitik(); map.fitBounds(semuaB, {padding:[10, 10]}); setBase(LOKAL && GOOGLE_KEY ? 'hybrid' : 'osm'); render(); $('panel').scrollTop = 0; $('lu').scrollTop = 0;
+  $('lembar').hidden = true; $('toast').hidden = true; gambarTitik(); map.fitBounds(semuaB, {padding:[10, 10]}); setBase(LOKAL && GOOGLE_KEY ? 'hybrid' : 'esri'); render(); $('panel').scrollTop = 0; $('lu').scrollTop = 0;
 }
 
 // ===== MULAI =====
@@ -1477,7 +1477,7 @@ async function mulai(awal) {
   const label = () => $('map').classList.toggle('jauh', map.getZoom() < 11.3); map.on('zoomend', label); map.on('moveend', aturTanam); label(); new ResizeObserver(() => { map.invalidateSize(); aturBatas(); }).observe($('petak'));
   if (awal) Object.assign(S, awal, {p:null, pn:{...S.pn, ...awal.pn}, sl:awal.sl || {}, pg:{...S.pg, ...awal.pg}}); render(); map.invalidateSize(); aturBatas(); map.fitBounds(semua, {padding:[10, 10]});
   if (awal && awal.pt) setPt(awal.pt[0], awal.pt[1]);
-  setBase(LOKAL && GOOGLE_KEY ? 'hybrid' : 'osm');
+  setBase(LOKAL && GOOGLE_KEY ? 'hybrid' : 'esri');
   if (window.claude?.use) { claude.use('sample').then((s) => { sample = s; if (s && S.tab === 'izin') render(); if (s && $('bAi') && act()) { $('bAi').hidden = false; $('aiS').textContent = ''; } }); claude.use('downloads').then((q) => { unduh = q; }); }
   window.claude?.hot?.snapshot?.(() => ({tab:S.tab, pg:S.pg, act:S.act, keg:S.keg, cand:S.cand, sumber:S.sumber, pt:S.pt, mode:S.mode, cara:S.cara, nama:S.nama, luas:S.luas, link:S.link, addr:S.addr, pz:S.pz, sl:S.sl, kh:S.kh, kf:S.kf, pn:S.pn, unit:S.unit}));
 }
